@@ -8,6 +8,9 @@ import { useCart } from '../lib/cart-context';
 import { getStoredCustomer, getCustomerToken, clearCustomerSession } from '../lib/customer-auth';
 import { formatNaira } from '../lib/useExchangeRate';
 
+// Log in / Sign up links in the header are hidden for now. Flip to true to show them again.
+const SHOW_ACCOUNT_AUTH = false;
+
 // Small hand-drawn icon set — no icon library needed, keeps the bundle
 // light and every icon inherits currentColor so it matches its label.
 const iconProps = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' };
@@ -140,7 +143,7 @@ export default function Header({ products }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [account, setAccount] = useState(null);
   const accountRef = useRef(null);
-  // Two cart triggers now exist — a nav pill for desktop (lg:) and a
+  // Two cart triggers now exist — a nav pill for desktop (xl:) and a
   // compact icon button for mobile/compact layouts — but only one is ever
   // actually visible at a given viewport width (CSS handles that), and
   // they share the same cartOpen state and dropdown panel. We track both
@@ -303,13 +306,13 @@ export default function Header({ products }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-stone-800 bg-black">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-[88rem] items-center gap-4 px-4 py-4 sm:px-8 xl:px-8 2xl:px-12">
         {/* Hamburger — shown until there's room for the full desktop nav */}
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label="Open menu"
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95 lg:hidden"
+          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95 xl:hidden"
         >
           <IconMenu />
         </button>
@@ -320,16 +323,16 @@ export default function Header({ products }) {
           </span>
         </Link>
 
-        {/* Desktop nav — icon + label pills. Gated to lg: (not sm:) because
+        {/* Desktop nav — icon + label pills. Gated to xl: (not sm:) because
             the logo + 5 nav pills + search box + account + cart genuinely
-            need that much room; turning this on at sm: (640px) overflowed
+            need that much room; turning this on earlier overflowed
             the row and pushed the cart icon off-screen. */}
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {CATEGORIES.map(({ label, href, icon: Icon }) => (
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs uppercase tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 font-mono text-xs uppercase tracking-wider 2xl:px-3 2xl:tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
             >
               <Icon width={15} height={15} />
               {label}
@@ -339,7 +342,7 @@ export default function Header({ products }) {
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs uppercase tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 font-mono text-xs uppercase tracking-wider 2xl:px-3 2xl:tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
             >
               <Icon width={15} height={15} />
               {label}
@@ -355,7 +358,7 @@ export default function Header({ products }) {
               onClick={() => setCartOpen((v) => !v)}
               aria-label="Cart"
               aria-expanded={cartOpen}
-              className="flex items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs uppercase tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 font-mono text-xs uppercase tracking-wider 2xl:px-3 2xl:tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
             >
               <IconCart width={15} height={15} />
               Cart
@@ -369,9 +372,9 @@ export default function Header({ products }) {
           </div>
         </nav>
 
-        <div className="relative ml-auto flex flex-1 items-center justify-end gap-2 lg:flex-none lg:gap-3">
+        <div className="relative ml-auto flex flex-1 items-center justify-end gap-2 xl:flex-none xl:gap-3">
           {/* Search — pill shaped */}
-          <div className="relative hidden w-full max-w-xs lg:block lg:w-64">
+          <div className="relative hidden w-full max-w-xs xl:block xl:w-44 2xl:w-64">
             <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-300" width={16} height={16} />
             <input
               type="text"
@@ -414,70 +417,72 @@ export default function Header({ products }) {
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Search"
-            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95 lg:hidden"
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95 xl:hidden"
           >
             <IconSearch />
           </button>
 
-          {/* Account */}
-          <div ref={accountRef} className="relative hidden lg:block">
-            {account ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setAccountMenuOpen((v) => !v)}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white font-mono text-xs font-semibold text-stone-900 transition hover:scale-105 active:scale-95"
-                  aria-label="Account menu"
-                >
-                  {(account.fullName || account.email || account.phone || '?').charAt(0).toUpperCase()}
-                </button>
-                {accountMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-52 overflow-hidden rounded-2xl border border-stone-200 bg-white py-1.5 shadow-lg">
-                    <p className="truncate px-4 py-2 text-xs text-stone-400">
-                      {account.email || account.phone}
-                    </p>
-                    <Link
-                      href="/account/orders"
-                      onClick={() => setAccountMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-stone-700 transition hover:bg-stone-50"
-                    >
-                      <IconOrders width={16} height={16} />
-                      My orders
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-stone-700 transition hover:bg-stone-50"
-                    >
-                      <IconLogout width={16} height={16} />
-                      Log out
-                    </button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="flex items-center gap-1.5">
-                <Link
-                  href="/account/login"
-                  className="flex items-center gap-1.5 rounded-full px-3 py-2 font-mono text-xs uppercase tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
-                >
-                  <IconUser width={15} height={15} />
-                  Log in
-                </Link>
-                <Link
-                  href="/account/register"
-                  className="rounded-full bg-white px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-stone-900 transition hover:scale-105 hover:bg-stone-200 active:scale-95"
-                >
-                  Sign up
-                </Link>
-              </div>
-            )}
-          </div>
+          {/* Account (Log in / Sign up) — hidden for now; set SHOW_ACCOUNT_AUTH to true to bring it back */}
+          {SHOW_ACCOUNT_AUTH && (
+            <div ref={accountRef} className="relative hidden xl:block">
+              {account ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setAccountMenuOpen((v) => !v)}
+                    className="flex h-10 w-10 items-center justify-center rounded-full bg-white font-mono text-xs font-semibold text-stone-900 transition hover:scale-105 active:scale-95"
+                    aria-label="Account menu"
+                  >
+                    {(account.fullName || account.email || account.phone || '?').charAt(0).toUpperCase()}
+                  </button>
+                  {accountMenuOpen && (
+                    <div className="absolute right-0 top-full mt-2 w-52 overflow-hidden rounded-2xl border border-stone-200 bg-white py-1.5 shadow-lg">
+                      <p className="truncate px-4 py-2 text-xs text-stone-400">
+                        {account.email || account.phone}
+                      </p>
+                      <Link
+                        href="/account/orders"
+                        onClick={() => setAccountMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-stone-700 transition hover:bg-stone-50"
+                      >
+                        <IconOrders width={16} height={16} />
+                        My orders
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-stone-700 transition hover:bg-stone-50"
+                      >
+                        <IconLogout width={16} height={16} />
+                        Log out
+                      </button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <Link
+                    href="/account/login"
+                    className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-2 font-mono text-xs uppercase tracking-wider 2xl:px-3 2xl:tracking-widest text-stone-200 transition hover:scale-105 hover:bg-white/10 hover:text-white active:scale-95"
+                  >
+                    <IconUser width={15} height={15} />
+                    Log in
+                  </Link>
+                  <Link
+                    href="/account/register"
+                    className="rounded-full bg-white px-4 py-2 font-mono text-xs font-semibold uppercase tracking-widest text-stone-900 transition hover:scale-105 hover:bg-stone-200 active:scale-95"
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Cart — compact icon-only button, mobile/compact layouts only.
               Desktop has its own pill up in the nav row instead; both
               share the same cartOpen state and cartPanel markup. */}
-          <div ref={cartMobileRef} className="relative lg:hidden">
+          <div ref={cartMobileRef} className="relative xl:hidden">
             <button
               type="button"
               onClick={() => setCartOpen((v) => !v)}
@@ -499,7 +504,7 @@ export default function Header({ products }) {
 
       {/* Mobile menu overlay */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50 xl:hidden">
           <button
             type="button"
             aria-label="Close menu"
@@ -591,53 +596,55 @@ export default function Header({ products }) {
               ))}
             </div>
 
-            <div className="mt-6 space-y-1 border-t border-stone-800 pt-4">
-              {account ? (
-                <>
-                  <p className="px-3 pb-1 text-xs text-stone-300">{account.email || account.phone}</p>
-                  <Link
-                    href="/account/orders"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-white transition active:scale-[0.98] active:bg-white/10"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
-                      <IconOrders width={17} height={17} />
-                    </span>
-                    My orders
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-medium text-white transition active:scale-[0.98] active:bg-white/10"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
-                      <IconLogout width={17} height={17} />
-                    </span>
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/account/login"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-white transition active:scale-[0.98] active:bg-white/10"
-                  >
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
-                      <IconUser width={17} height={17} />
-                    </span>
-                    Log in
-                  </Link>
-                  <Link
-                    href="/account/register"
-                    onClick={() => setMobileOpen(false)}
-                    className="mt-2 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-stone-900 transition active:scale-95"
-                  >
-                    Create an account
-                  </Link>
-                </>
-              )}
-            </div>
+            {SHOW_ACCOUNT_AUTH && (
+              <div className="mt-6 space-y-1 border-t border-stone-800 pt-4">
+                {account ? (
+                  <>
+                    <p className="px-3 pb-1 text-xs text-stone-300">{account.email || account.phone}</p>
+                    <Link
+                      href="/account/orders"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-white transition active:scale-[0.98] active:bg-white/10"
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
+                        <IconOrders width={17} height={17} />
+                      </span>
+                      My orders
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-medium text-white transition active:scale-[0.98] active:bg-white/10"
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
+                        <IconLogout width={17} height={17} />
+                      </span>
+                      Log out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/account/login"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-white transition active:scale-[0.98] active:bg-white/10"
+                    >
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white">
+                        <IconUser width={17} height={17} />
+                      </span>
+                      Log in
+                    </Link>
+                    <Link
+                      href="/account/register"
+                      onClick={() => setMobileOpen(false)}
+                      className="mt-2 flex items-center justify-center gap-2 rounded-full bg-white px-4 py-3 text-sm font-semibold text-stone-900 transition active:scale-95"
+                    >
+                      Create an account
+                    </Link>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </div>
       )}

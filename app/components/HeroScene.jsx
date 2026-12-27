@@ -1,42 +1,20 @@
 'use client';
 
-import { Component, Suspense, useEffect, useRef, useState } from 'react';
-import { DoubleSide } from 'three';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, Sparkles, useTexture } from '@react-three/drei';
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { CanvasTexture, DoubleSide, MathUtils, SRGBColorSpace } from 'three';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Stars, useTexture } from '@react-three/drei';
+import { logoTextImage } from '../lib/logoText';
 
-// Laid out on a deliberate 2-row x 5-column grid (world units) so no two
-// cards' bounding boxes touch, even accounting for their float bob. Order
-// matches HERO_IMAGES: phone, laptop, earbuds, watch, macbook, ps5, vr,
-// speaker1, speaker2, speaker3. This is the DESKTOP grid (all 10 items).
-const SLOTS = [
-  { pos: [7.5, 1.7, -0.5], size: [1.7, 1.7], scaleMul: 1, float: { speed: 1.8, rotationIntensity: 0.5, floatIntensity: 0.8 }, amp: 0.5, speedMul: 0.4, offset: 0.25, sign: 1 },
-  { pos: [-7.5, 1.7, -0.6], size: [2.3, 2.3], scaleMul: 0.82, float: { speed: 1.3, rotationIntensity: 0.35, floatIntensity: 0.6 }, amp: 0.35, speedMul: 0.3, offset: -0.35, sign: -1 },
-  { pos: [0, -1.7, -0.2], size: [1.4, 1.4], scaleMul: 1.15, float: { speed: 2.1, rotationIntensity: 0.6, floatIntensity: 0.95 }, amp: 0.4, speedMul: 0.35, offset: 0.15, sign: 1 },
-  { pos: [0, 1.7, -0.4], size: [1.5, 1.5], scaleMul: 0.85, float: { speed: 2.4, rotationIntensity: 0.7, floatIntensity: 1.05 }, amp: 0.5, speedMul: 0.6, offset: 1, sign: 1 },
-  { pos: [3.75, -1.7, -0.5], size: [1.7, 1.7], scaleMul: 0.9, float: { speed: 1.6, rotationIntensity: 0.4, floatIntensity: 0.65 }, amp: 0.4, speedMul: 0.32, offset: 0.6, sign: 1 },
-  { pos: [3.75, 1.7, -0.6], size: [1.6, 1.6], scaleMul: 1.3, float: { speed: 1.9, rotationIntensity: 0.45, floatIntensity: 0.75 }, amp: 0.45, speedMul: 0.38, offset: 0.9, sign: -1 },
-  { pos: [-3.75, 1.7, -0.5], size: [1.4, 1.4], scaleMul: 0.75, float: { speed: 2.2, rotationIntensity: 0.55, floatIntensity: 0.9 }, amp: 0.4, speedMul: 0.42, offset: 1.2, sign: 1 },
-  { pos: [7.5, -1.7, -0.7], size: [1.4, 1.4], scaleMul: 0.75, float: { speed: 1.7, rotationIntensity: 0.5, floatIntensity: 0.7 }, amp: 0.45, speedMul: 0.28, offset: 1.5, sign: -1 },
-  { pos: [-3.75, -1.7, -0.5], size: [1.3, 1.3], scaleMul: 1.2, float: { speed: 2.0, rotationIntensity: 0.5, floatIntensity: 0.85 }, amp: 0.4, speedMul: 0.5, offset: 0.3, sign: 1 },
-  { pos: [-7.5, -1.7, -0.8], size: [1.4, 1.4], scaleMul: 0.8, float: { speed: 1.5, rotationIntensity: 0.4, floatIntensity: 0.65 }, amp: 0.5, speedMul: 0.34, offset: 1.8, sign: 1 },
-];
+// Product card sizes in world units (before meshScale). Order matches
+// HERO_IMAGES: phone, laptop, earbuds, watch, macbook, ps5, vr, speaker1,
+// speaker2, speaker3. Bigger/chunkier products get a slightly larger plane so
+// everything reads at a similar visual weight on the orbit.
+const SIZES = [1.7, 1.9, 1.6, 1.3, 1.55, 1.75, 1.1, 1.8, 1.7, 1.8];
 
-// Mobile shows only 8 of the 10 items (watch and the blue speaker are
-// dropped — see HIDDEN_ON_MOBILE below), so it gets its own clean 2x4 grid
-// instead of inheriting gaps from the desktop 2x5 layout. Keyed by the same
-// index into HERO_IMAGES/SLOTS, carrying just a replacement [x, y, z] — the
-// rest of each item's look (size/float/etc.) still comes from SLOTS[i].
-const MOBILE_POS = {
-  1: [-3.53, 1.55, -0.6], // laptop
-  4: [1.285, -1.55, -0.5], // macbook
-  5: [1.285, 1.55, -0.6], // ps5
-  0: [3.855, 1.55, -0.5], // phone
-  8: [-3.855, -1.55, -0.5], // speaker2
-  2: [-1.285, -1.55, -0.2], // earbuds
-  6: [-1.285, 1.55, -0.5], // vr
-  7: [3.855, -1.55, -0.7], // speaker1
-};
+// Watch (3) and the blue speaker (9) are hidden on mobile only so the smaller
+// ring doesn't get crowded — desktop shows the full set.
+const HIDDEN_ON_MOBILE = [3, 9];
 
 class CardBoundary extends Component {
   constructor(props) {
@@ -55,41 +33,307 @@ class CardBoundary extends Component {
   }
 }
 
-// Marquee motion: each card drifts continuously along X at its row's speed
-// and direction, wrapping around once it drifts past trackHalf so the loop
-// is seamless (the wrap happens off-screen, past the visible frustum edge).
-// Y and Z stay fixed — only X is animated here; Float still adds a bit of
-// organic bob/tilt on top so the row doesn't look robotic.
-function FloatCard({ imageUrl, slot, baseX, y, z, meshScale, rowDirection, rowSpeed, trackHalf }) {
-  const ref = useRef(null);
-  const texture = useTexture(imageUrl);
+// One product on the 3D carousel. Every frame it is placed on a tilted
+// elliptical orbit around the centre core: front cards sit lower, bigger and
+// fully opaque, back cards sit higher, smaller (perspective) and fade out,
+// and each card yaws slightly toward the centre so the ring feels solid.
+// On first load the cards fly out from the core one after another.
+function OrbitCard({ url, index, count, size, rig, rx, rz, tilt, dir = 1, speedMul = 1, yOff = 0, zOff = 0, dim = 0 }) {
+  const group = useRef(null);
+  const mat = useRef(null);
+  const born = useRef(null);
+  const texture = useTexture(url);
 
   useFrame((state) => {
-    if (!ref.current) return;
+    const g = group.current;
+    if (!g || !mat.current) return;
     const t = state.clock.elapsedTime;
-    const span = trackHalf * 2;
-    const raw = baseX + rowDirection * rowSpeed * t;
-    const wrapped = (((raw + trackHalf) % span) + span) % span - trackHalf;
-    ref.current.position.x = wrapped;
+    if (born.current === null) born.current = t;
+    const p = MathUtils.clamp((t - born.current - index * 0.09) / 1.1, 0, 1);
+    const e = 1 - Math.pow(1 - p, 3); // ease-out cubic
+
+    const a = dir * rig.current.angle * speedMul + (index / count) * Math.PI * 2 + (1 - e) * 1.6;
+    const s = Math.sin(a);
+    const c = Math.cos(a);
+
+    g.position.set(c * rx * e, -s * tilt + yOff + Math.sin(t * 1.2 + index * 1.7) * 0.14, s * rz * e + zOff);
+    g.rotation.y = -c * 0.38;
+    g.rotation.z = Math.sin(t * 0.9 + index) * 0.04;
+    g.scale.setScalar(size * (0.25 + 0.75 * e));
+
+    const depth = (s + 1) / 2; // 0 = back of the ring, 1 = front
+    mat.current.opacity = e * (0.5 + 0.5 * depth) * (1 - dim);
   });
 
   return (
-    <Float speed={slot.float.speed} rotationIntensity={slot.float.rotationIntensity * 0.4} floatIntensity={slot.float.floatIntensity * 0.4}>
-      <mesh ref={ref} position={[baseX, y, z]} scale={meshScale * slot.scaleMul}>
-        <planeGeometry args={slot.size} />
-        <meshBasicMaterial map={texture} side={DoubleSide} toneMapped={false} transparent alphaTest={0.1} />
+    <group ref={group}>
+      <mesh>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial ref={mat} map={texture} side={DoubleSide} toneMapped={false} transparent alphaTest={0.05} />
       </mesh>
-    </Float>
+    </group>
   );
 }
 
-function PointerRig() {
+// "Car wrap" skin for the crystal: a canvas texture with the black base colour
+// and a single gold TronixX logo stretched edge to edge over the whole body. The
+// crystal's UVs wrap it all the way round, so the logo turns with the crystal
+// instead of floating in front of it.
+function SkinMaterial() {
+  const logo = useTexture(logoTextImage);
+  const map = useMemo(() => {
+    const img = logo.image;
+    if (!img) return null;
+    const cw = 2048;
+    const ch = 1024;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, ch);
+    // A variety of blacks: jet black at the poles, graphite across the middle.
+    grad.addColorStop(0, '#040405');
+    grad.addColorStop(0.35, '#121317');
+    grad.addColorStop(0.5, '#1c1d22');
+    grad.addColorStop(0.65, '#121317');
+    grad.addColorStop(1, '#040405');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, cw, ch);
+    // One single logo wrapped over the ENTIRE crystal, edge to edge. First
+    // find the tight bounding box of the lettering (ignoring the transparent
+    // padding around it), then stretch that box to fill the whole texture, so
+    // there is no bare crystal left at the top, bottom or sides. The texture
+    // covers 360 x 180 degrees; a small margin keeps the two ends of the logo
+    // from touching at the seam.
+    const probe = document.createElement('canvas');
+    probe.width = img.width;
+    probe.height = img.height;
+    const pg = probe.getContext('2d');
+    pg.drawImage(img, 0, 0);
+    const px = pg.getImageData(0, 0, img.width, img.height).data;
+    let minX = img.width;
+    let minY = img.height;
+    let maxX = 0;
+    let maxY = 0;
+    for (let y = 0; y < img.height; y += 1) {
+      for (let x = 0; x < img.width; x += 1) {
+        if (px[(y * img.width + x) * 4 + 3] > 24) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    const sw = Math.max(1, maxX - minX + 1);
+    const sh = Math.max(1, maxY - minY + 1);
+    const mx = cw * 0.012;
+    const my = ch * 0.02;
+    g.drawImage(img, minX, minY, sw, sh, mx, my, cw - mx * 2, ch - my * 2);
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.anisotropy = 8;
+    t.needsUpdate = true;
+    return t;
+  }, [logo]);
+
+  return (
+    <meshStandardMaterial
+      map={map}
+      emissive="#ffffff"
+      emissiveMap={map}
+      emissiveIntensity={0.35}
+      metalness={0.6}
+      roughness={0.22}
+      flatShading
+    />
+  );
+}
+
+// Faceted crystal in the middle of the ring, wrapped in the logo skin. It
+// turns mostly around its vertical axis (like a globe) so the lettering
+// stays readable as it spins.
+function Core() {
+  const solid = useRef(null);
+
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime;
+    if (solid.current) {
+      solid.current.rotation.y += delta * 0.5;
+      solid.current.rotation.x = 0.18 + Math.sin(t * 0.5) * 0.08;
+      solid.current.scale.setScalar(1 + Math.sin(t * 1.6) * 0.03);
+    }
+  });
+
+  return (
+    <group position={[0, -0.45, 0]}>
+      <mesh ref={solid}>
+        <icosahedronGeometry args={[1.05, 4]} />
+        <Suspense fallback={<meshStandardMaterial color="#121317" metalness={0.6} roughness={0.22} flatShading />}>
+          <SkinMaterial />
+        </Suspense>
+      </mesh>
+    </group>
+  );
+}
+
+// Orbit track on the floor plus two ripples that keep expanding outward from
+// the core, like a radar pulse.
+function Floor({ rx, rz }) {
+  const r1 = useRef(null);
+  const r2 = useRef(null);
+  const m1 = useRef(null);
+  const m2 = useRef(null);
+
   useFrame((state) => {
-    state.camera.position.x += (state.pointer.x * 0.5 - state.camera.position.x) * 0.05;
-    state.camera.position.y += (state.pointer.y * 0.25 - state.camera.position.y) * 0.05;
+    const t = state.clock.elapsedTime;
+    [
+      [r1, m1, 0],
+      [r2, m2, 0.5],
+    ].forEach(([r, m, offset]) => {
+      if (!r.current || !m.current) return;
+      const k = (t * 0.22 + offset) % 1;
+      r.current.scale.set(rx * (0.3 + 0.85 * k), rz * (0.3 + 0.85 * k), 1);
+      m.current.opacity = 0.35 * (1 - k) * Math.min(1, k * 6);
+    });
+  });
+
+  return (
+    <group position={[0, -1.7, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh scale={[rx * 1.15, rz * 1.15, 1]}>
+        <ringGeometry args={[0.992, 1, 128]} />
+        <meshBasicMaterial color="#22d3ee" transparent opacity={0.4} />
+      </mesh>
+      <mesh ref={r1}>
+        <ringGeometry args={[0.985, 1, 128]} />
+        <meshBasicMaterial ref={m1} color="#22d3ee" transparent opacity={0} />
+      </mesh>
+      <mesh ref={r2}>
+        <ringGeometry args={[0.985, 1, 128]} />
+        <meshBasicMaterial ref={m2} color="#22d3ee" transparent opacity={0} />
+      </mesh>
+    </group>
+  );
+}
+
+// Real night-sky starfield: thousands of tiny white points at different
+// depths and sizes that twinkle on their own, drifting very slowly so the
+// sky never feels frozen.
+function StarField({ isSmall }) {
+  const ref = useRef(null);
+  useFrame((state, delta) => {
+    if (!ref.current) return;
+    ref.current.rotation.y += delta * 0.012;
+    ref.current.rotation.z += delta * 0.004;
+  });
+  return (
+    <group ref={ref}>
+      <Stars radius={70} depth={45} count={isSmall ? 1800 : 3500} factor={isSmall ? 4 : 5} saturation={0} fade speed={1.4} />
+    </group>
+  );
+}
+
+// An occasional shooting star streaking across the back of the scene: a
+// tapered white streak (fades from a transparent tail to a bright head)
+// that appears at a random spot every few seconds.
+const frac = (n) => n - Math.floor(n);
+function ShootingStar({ rx }) {
+  const mesh = useRef(null);
+  const mat = useRef(null);
+  const texture = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 8;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 256, 0);
+    grad.addColorStop(0, 'rgba(255,255,255,0)');
+    grad.addColorStop(0.7, 'rgba(255,255,255,0.45)');
+    grad.addColorStop(1, 'rgba(255,255,255,1)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 256, 8);
+    return new CanvasTexture(c);
+  }, []);
+
+  useFrame((state) => {
+    if (!mesh.current || !mat.current) return;
+    const PERIOD = 6.5;
+    const DUR = 0.9;
+    const t = state.clock.elapsedTime + 2.5;
+    const cycle = Math.floor(t / PERIOD);
+    const k = (t % PERIOD) / DUR;
+    if (k > 1) {
+      mat.current.opacity = 0;
+      return;
+    }
+    const x0 = (frac(Math.sin(cycle * 12.9898) * 43758.5453) * 1.6 - 0.5) * rx;
+    const y0 = 1.8 + frac(Math.sin(cycle * 78.233) * 12345.678) * 1.8;
+    const angle = Math.PI + 0.5; // travels left and down
+    const dist = 11 * k;
+    mesh.current.position.set(x0 + Math.cos(angle) * dist, y0 + Math.sin(angle) * dist, -8);
+    mesh.current.rotation.z = angle;
+    mat.current.opacity = Math.sin(Math.PI * k);
+  });
+
+  return (
+    <mesh ref={mesh} position={[0, 0, -8]}>
+      <planeGeometry args={[2.4, 0.04]} />
+      <meshBasicMaterial ref={mat} map={texture} transparent opacity={0} depthWrite={false} toneMapped={false} />
+    </mesh>
+  );
+}
+
+function Scene({ items, isSmall }) {
+  const { viewport } = useThree();
+  const rig = useRef({ angle: 0, speed: 0.22 });
+
+  // Ring width follows the canvas width so it fills wide screens without
+  // spilling off narrow ones.
+  const rx = Math.min(viewport.width * (isSmall ? 0.36 : 0.34), 12);
+  const rz = isSmall ? 2.4 : 3.4;
+  const tilt = isSmall ? 0.5 : 0.6;
+  const meshScale = isSmall ? 1.15 : 1.3;
+
+  useFrame((state, delta) => {
+    // Pointer on the right speeds the orbit up, on the left slows/reverses it.
+    const target = 0.22 + state.pointer.x * 0.22;
+    rig.current.speed += (target - rig.current.speed) * 0.04;
+    rig.current.angle += delta * rig.current.speed;
+
+    // Gentle camera parallax following the pointer.
+    state.camera.position.x += (state.pointer.x * 1.1 - state.camera.position.x) * 0.04;
+    state.camera.position.y += (0.9 + state.pointer.y * 0.5 - state.camera.position.y) * 0.04;
     state.camera.lookAt(0, 0, 0);
   });
-  return null;
+
+  return (
+    <>
+      <ambientLight intensity={0.9} />
+      <directionalLight position={[4, 5, 6]} intensity={1.6} />
+      <directionalLight position={[-5, -2, 3]} intensity={0.6} color="#67e8f9" />
+
+      <StarField isSmall={isSmall} />
+      <ShootingStar rx={rx} />
+      <Floor rx={rx} rz={rz} />
+      <Core />
+
+      <Suspense fallback={null}>
+        {items.map(({ url, i }, n) => (
+          <CardBoundary key={`hero-card-${i}`}>
+            <OrbitCard
+              url={url}
+              index={n}
+              count={items.length}
+              size={SIZES[i] * meshScale}
+              rig={rig}
+              rx={rx}
+              rz={rz}
+              tilt={tilt}
+            />
+          </CardBoundary>
+        ))}
+      </Suspense>
+    </>
+  );
 }
 
 export default function HeroScene({ images }) {
@@ -102,21 +346,9 @@ export default function HeroScene({ images }) {
     return () => window.removeEventListener('resize', check);
   }, []);
 
-  // Desktop uses the shared 2x5 SLOTS grid as-is. Mobile uses its own 2x4
-  // grid (MOBILE_POS) sized for the 8 items it actually shows, which is why
-  // it can run a noticeably bigger meshScale without anything overlapping.
-  const meshScale = isSmall ? 1.7 : 1.9;
-  // Top row drifts right, bottom row drifts left — a slow announcement-strip
-  // marquee. trackHalf is set past the visible frustum edge on each
-  // breakpoint so every card's wrap-around happens off-screen.
-  const rowSpeed = isSmall ? 0.3 : 0.45;
-  const trackHalf = isSmall ? 6.2 : 11;
-  // Watch (slot 3) and the blue speaker (slot 9) are hidden on mobile only —
-  // desktop still shows the full set.
-  const HIDDEN_ON_MOBILE = [3, 9];
-  const visibleImages = (images || [])
+  const items = (images || [])
     .filter(Boolean)
-    .slice(0, SLOTS.length)
+    .slice(0, SIZES.length)
     .map((url, i) => ({ url, i }))
     .filter(({ i }) => !(isSmall && HIDDEN_ON_MOBILE.includes(i)));
 
@@ -124,32 +356,10 @@ export default function HeroScene({ images }) {
     <div className="absolute inset-0">
       <Canvas
         dpr={isSmall ? [1, 1.2] : [1, 1.6]}
-        camera={{ position: [0, 0, isSmall ? 5.9 : 6.0], fov: isSmall ? 62 : 56 }}
+        camera={{ position: [0, 0.9, isSmall ? 9 : 10], fov: isSmall ? 52 : 45 }}
         gl={{ alpha: true, antialias: true }}
       >
-        <PointerRig />
-        <Suspense fallback={null}>
-          {visibleImages.map(({ url, i }) => {
-            const [baseX, y, z] = isSmall ? MOBILE_POS[i] : SLOTS[i].pos;
-            const rowDirection = y > 0 ? 1 : -1; // top row right, bottom row left
-            return (
-              <CardBoundary key={`hero-card-${i}`}>
-                <FloatCard
-                  imageUrl={url}
-                  slot={SLOTS[i]}
-                  baseX={baseX}
-                  y={y}
-                  z={z}
-                  meshScale={meshScale}
-                  rowDirection={rowDirection}
-                  rowSpeed={rowSpeed}
-                  trackHalf={trackHalf}
-                />
-              </CardBoundary>
-            );
-          })}
-          <Sparkles count={isSmall ? 18 : 40} scale={6} size={2.2} speed={0.35} color="#67e8f9" />
-        </Suspense>
+        <Scene items={items} isSmall={isSmall} />
       </Canvas>
     </div>
   );

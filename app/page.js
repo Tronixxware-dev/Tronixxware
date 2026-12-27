@@ -18,10 +18,8 @@ import {
   macbookImage,
   ps5Image,
   vrImage,
-  speaker1Image,
-  speaker2Image,
-  speaker3Image,
 } from './lib/heroImages';
+import { techDevImage, cyberSecurityImage, itInfraImage } from './lib/techImages';
 import {
   phonesCategoryImage,
   laptopsCategoryImage,
@@ -39,9 +37,9 @@ const HERO_IMAGES = [
   macbookImage,
   ps5Image,
   vrImage,
-  speaker1Image,
-  speaker2Image,
-  speaker3Image,
+  techDevImage,
+  cyberSecurityImage,
+  itInfraImage,
 ];
 const CATEGORY_TILES = [
   {
@@ -137,24 +135,25 @@ export default async function Home() {
 
   return (
     <main className="bg-white">
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#02161a] via-[#010a0c] to-[#052128]">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_25%_20%,rgba(34,211,238,0.18),transparent_60%)]" />
-        <div className="pointer-events-none absolute inset-0 bg-black/35" />
+      <section
+        className="relative overflow-hidden bg-[#05152b]"
+        style={{ background: 'radial-gradient(ellipse at 50% 55%, #0c2a4d 0%, #081f3b 38%, #05152b 72%, #030d1c 100%)' }}
+      >
         <div className="relative z-10">
-          <div className="mx-auto max-w-7xl px-6 pt-4 sm:px-10 sm:pt-6">
+          <div className="relative z-20 mx-auto max-w-7xl px-6 pt-1 sm:px-10 sm:pt-2">
             <div className="mx-auto max-w-xl text-center">
               <h1 className="hero-sparkle font-eurostile text-3xl font-bold leading-tight text-white sm:text-4xl">
-                Genuine devices. Zero regrets.
+                Your one stop digital agency
               </h1>
-              <p className="mx-auto mt-2 max-w-sm text-sm text-white/70 sm:text-base">
-                Every phone and laptop checked for condition before it&apos;s listed.
+              <p className="mx-auto mt-2 max-w-md text-sm text-white/70 sm:text-base">
+                Phones, laptops, watches &amp; gadgets, plus web and app development, cybersecurity, embedded systems and IT consulting, all under one roof.
               </p>
             </div>
           </div>
-          <div className="relative mt-2 h-[320px] w-full sm:mt-3 sm:h-[420px]">
+          <div className="relative -mt-10 h-[340px] w-full sm:-mt-36 sm:-mb-10 sm:h-[430px]">
             <HeroVisual images={HERO_IMAGES} />
           </div>
-          <div className="mx-auto max-w-7xl px-6 pb-4 sm:px-10 sm:pb-6">
+          <div className="relative z-20 mx-auto max-w-7xl px-6 pb-4 sm:px-10 sm:pb-8">
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/products"
