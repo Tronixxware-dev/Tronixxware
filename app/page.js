@@ -140,7 +140,7 @@ export default async function Home() {
         style={{ background: 'radial-gradient(ellipse at 50% 55%, #0c2a4d 0%, #081f3b 38%, #05152b 72%, #030d1c 100%)' }}
       >
         <div className="relative z-10">
-          <div className="relative z-20 mx-auto max-w-7xl px-6 pt-1 sm:px-10 sm:pt-2">
+          <div className="relative z-20 mx-auto max-w-7xl px-6 pt-8 sm:px-10 sm:pt-2">
             <div className="mx-auto max-w-xl text-center">
               <h1 className="hero-sparkle font-eurostile text-3xl font-bold leading-tight text-white sm:text-4xl">
                 Your one stop digital agency
@@ -150,10 +150,10 @@ export default async function Home() {
               </p>
             </div>
           </div>
-          <div className="relative -mt-10 h-[340px] w-full sm:-mt-36 sm:-mb-10 sm:h-[430px]">
+          <div className="relative -mt-12 h-[310px] w-full sm:-mt-36 sm:-mb-10 sm:h-[430px]">
             <HeroVisual images={HERO_IMAGES} />
           </div>
-          <div className="relative z-20 mx-auto max-w-7xl px-6 pb-4 sm:px-10 sm:pb-8">
+          <div className="relative z-20 mx-auto max-w-7xl px-6 pb-7 sm:px-10 sm:pb-8">
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/products"

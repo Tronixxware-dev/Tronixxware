@@ -153,7 +153,7 @@ function SkinMaterial() {
 // Faceted crystal in the middle of the ring, wrapped in the logo skin. It
 // turns mostly around its vertical axis (like a globe) so the lettering
 // stays readable as it spins.
-function Core() {
+function Core({ scale = 1 }) {
   const solid = useRef(null);
 
   useFrame((state, delta) => {
@@ -166,7 +166,7 @@ function Core() {
   });
 
   return (
-    <group position={[0, -0.45, 0]}>
+    <group position={[0, -0.45, 0]} scale={scale}>
       <mesh ref={solid}>
         <icosahedronGeometry args={[1.05, 4]} />
         <Suspense fallback={<meshStandardMaterial color="#121317" metalness={0.6} roughness={0.22} flatShading />}>
@@ -314,7 +314,7 @@ function Scene({ items, isSmall }) {
       <StarField isSmall={isSmall} />
       <ShootingStar rx={rx} />
       <Floor rx={rx} rz={rz} />
-      <Core />
+      <Core scale={isSmall ? 1.55 : 1.45} />
 
       <Suspense fallback={null}>
         {items.map(({ url, i }, n) => (

@@ -21,7 +21,7 @@ export default function CategoryFilterBar({
     'w-28 rounded-md border border-stone-200 bg-white px-3 py-1.5 font-mono text-xs text-stone-700 placeholder:text-stone-400 focus:border-stone-900 focus:outline-none';
 
   return (
-    <div className="sticky top-0 z-20 -mx-4 border-b border-stone-200 bg-white/90 px-4 py-4 backdrop-blur-md sm:mx-0 sm:rounded-lg sm:border sm:px-6">
+    <div className="-mx-4 border-b border-stone-200 bg-white px-4 py-4 sm:sticky sm:top-[76px] sm:z-20 sm:mx-0 sm:rounded-lg sm:border sm:bg-white/95 sm:px-6 sm:backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap gap-2">
           {categories.map((cat) => (
