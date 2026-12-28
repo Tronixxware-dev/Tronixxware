@@ -3,8 +3,10 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { useCart } from '../lib/cart-context';
+import NegotiateButton from './NegotiateButton';
 import { formatNaira } from '../lib/useExchangeRate';
-import { parseColors, swatchFor } from '../lib/colorSwatches';
+import { swatchFor } from '../lib/colorSwatches';
+import { getProductColors } from '../lib/appleColors';
 import { conditionLabel, conditionBadgeClasses } from '../lib/condition';
 import { generateProductDetails } from '../lib/productDetails';
 
@@ -16,7 +18,7 @@ export default function ProductDetailClient({ product }) {
   const images = [product.image, ...(product.gallery || [])].filter(Boolean);
   const [selectedImage, setSelectedImage] = useState(product.image);
 
-  const colors = parseColors(product.colorOption);
+  const colors = getProductColors(product);
   const [selectedColor, setSelectedColor] = useState(colors[0] || '');
 
   // Only the spec chips that actually apply to this product show up.
@@ -161,7 +163,7 @@ export default function ProductDetailClient({ product }) {
           </span>
         </div>
 
-        <div className="mt-6 flex items-center gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           <div className="flex items-center rounded-md border border-stone-300">
             <button
               type="button"
@@ -187,12 +189,14 @@ export default function ProductDetailClient({ product }) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className={`flex-1 rounded-md py-3 text-sm font-medium text-white transition-colors ${
+            className={`min-w-[180px] flex-1 rounded-md py-3 text-sm font-medium text-white transition-colors ${
               justAdded ? 'bg-emerald-700' : 'bg-stone-900 hover:bg-stone-700'
             }`}
           >
             {justAdded ? 'Added to cart ✓' : `Add to Cart — ${formatNaira(lineTotal)}`}
           </button>
+
+          <NegotiateButton product={product} color={selectedColor} quantity={quantity} size="lg" className="h-[46px] py-0" />
         </div>
 
         <p className="mt-3 font-mono text-xs text-stone-400">

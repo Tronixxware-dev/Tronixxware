@@ -4,8 +4,10 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useCart } from '../lib/cart-context';
+import NegotiateButton from './NegotiateButton';
 import { formatNaira } from '../lib/useExchangeRate';
-import { parseColors, swatchFor } from '../lib/colorSwatches';
+import { swatchFor } from '../lib/colorSwatches';
+import { getProductColors } from '../lib/appleColors';
 import { conditionLabel, conditionBadgeClasses, conditionTextClasses } from '../lib/condition';
 
 export default function ProductCard({ product }) {
@@ -21,7 +23,7 @@ export default function ProductCard({ product }) {
     product.operatingSystem,
   ].filter(Boolean);
 
-  const colors = parseColors(product.colorOption);
+  const colors = getProductColors(product);
 
   function handleAddToCart() {
     addItem(product, 1);
@@ -122,15 +124,18 @@ export default function ProductCard({ product }) {
         </div>
       </Link>
 
-      <button
-        type="button"
-        onClick={handleAddToCart}
-        className={`mt-4 w-full rounded-md py-2.5 text-sm font-medium text-white transition-colors ${
-          justAdded ? 'bg-emerald-700' : 'bg-stone-900 hover:bg-stone-700'
-        }`}
-      >
-        {justAdded ? 'Added ✓' : 'Add to Cart'}
-      </button>
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          onClick={handleAddToCart}
+          className={`min-w-0 flex-1 rounded-md py-2.5 text-xs font-medium text-white transition-colors sm:text-sm ${
+            justAdded ? 'bg-emerald-700' : 'bg-stone-900 hover:bg-stone-700'
+          }`}
+        >
+          {justAdded ? 'Added ✓' : 'Add to Cart'}
+        </button>
+        <NegotiateButton product={product} />
+      </div>
     </div>
   );
 }

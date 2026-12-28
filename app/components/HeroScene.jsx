@@ -3,7 +3,7 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { CanvasTexture, DoubleSide, MathUtils, SRGBColorSpace } from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Stars, useTexture } from '@react-three/drei';
+import { useTexture } from '@react-three/drei';
 import { logoTextImage } from '../lib/logoText';
 
 // Product card sizes in world units (before meshScale). Order matches
@@ -202,83 +202,17 @@ function Floor({ rx, rz }) {
     <group position={[0, -1.7, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <mesh scale={[rx * 1.15, rz * 1.15, 1]}>
         <ringGeometry args={[0.992, 1, 128]} />
-        <meshBasicMaterial color="#22d3ee" transparent opacity={0.4} />
+        <meshBasicMaterial color="#0a0a0a" transparent opacity={0.55} />
       </mesh>
       <mesh ref={r1}>
         <ringGeometry args={[0.985, 1, 128]} />
-        <meshBasicMaterial ref={m1} color="#22d3ee" transparent opacity={0} />
+        <meshBasicMaterial ref={m1} color="#0a0a0a" transparent opacity={0} />
       </mesh>
       <mesh ref={r2}>
         <ringGeometry args={[0.985, 1, 128]} />
-        <meshBasicMaterial ref={m2} color="#22d3ee" transparent opacity={0} />
+        <meshBasicMaterial ref={m2} color="#0a0a0a" transparent opacity={0} />
       </mesh>
     </group>
-  );
-}
-
-// Real night-sky starfield: thousands of tiny white points at different
-// depths and sizes that twinkle on their own, drifting very slowly so the
-// sky never feels frozen.
-function StarField({ isSmall }) {
-  const ref = useRef(null);
-  useFrame((state, delta) => {
-    if (!ref.current) return;
-    ref.current.rotation.y += delta * 0.012;
-    ref.current.rotation.z += delta * 0.004;
-  });
-  return (
-    <group ref={ref}>
-      <Stars radius={70} depth={45} count={isSmall ? 1800 : 3500} factor={isSmall ? 4 : 5} saturation={0} fade speed={1.4} />
-    </group>
-  );
-}
-
-// An occasional shooting star streaking across the back of the scene: a
-// tapered white streak (fades from a transparent tail to a bright head)
-// that appears at a random spot every few seconds.
-const frac = (n) => n - Math.floor(n);
-function ShootingStar({ rx }) {
-  const mesh = useRef(null);
-  const mat = useRef(null);
-  const texture = useMemo(() => {
-    const c = document.createElement('canvas');
-    c.width = 256;
-    c.height = 8;
-    const g = c.getContext('2d');
-    const grad = g.createLinearGradient(0, 0, 256, 0);
-    grad.addColorStop(0, 'rgba(255,255,255,0)');
-    grad.addColorStop(0.7, 'rgba(255,255,255,0.45)');
-    grad.addColorStop(1, 'rgba(255,255,255,1)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 256, 8);
-    return new CanvasTexture(c);
-  }, []);
-
-  useFrame((state) => {
-    if (!mesh.current || !mat.current) return;
-    const PERIOD = 6.5;
-    const DUR = 0.9;
-    const t = state.clock.elapsedTime + 2.5;
-    const cycle = Math.floor(t / PERIOD);
-    const k = (t % PERIOD) / DUR;
-    if (k > 1) {
-      mat.current.opacity = 0;
-      return;
-    }
-    const x0 = (frac(Math.sin(cycle * 12.9898) * 43758.5453) * 1.6 - 0.5) * rx;
-    const y0 = 1.8 + frac(Math.sin(cycle * 78.233) * 12345.678) * 1.8;
-    const angle = Math.PI + 0.5; // travels left and down
-    const dist = 11 * k;
-    mesh.current.position.set(x0 + Math.cos(angle) * dist, y0 + Math.sin(angle) * dist, -8);
-    mesh.current.rotation.z = angle;
-    mat.current.opacity = Math.sin(Math.PI * k);
-  });
-
-  return (
-    <mesh ref={mesh} position={[0, 0, -8]}>
-      <planeGeometry args={[2.4, 0.04]} />
-      <meshBasicMaterial ref={mat} map={texture} transparent opacity={0} depthWrite={false} toneMapped={false} />
-    </mesh>
   );
 }
 
@@ -311,8 +245,6 @@ function Scene({ items, isSmall }) {
       <directionalLight position={[4, 5, 6]} intensity={1.6} />
       <directionalLight position={[-5, -2, 3]} intensity={0.6} color="#67e8f9" />
 
-      <StarField isSmall={isSmall} />
-      <ShootingStar rx={rx} />
       <Floor rx={rx} rz={rz} />
       <Core scale={isSmall ? 1.55 : 1.45} />
 

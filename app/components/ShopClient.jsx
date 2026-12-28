@@ -34,6 +34,11 @@ export default function ShopClient({ products, categories }) {
     return { min: Math.min(...prices), max: Math.max(...prices) };
   }, [products]);
 
+  // True when the chosen category has no products at all yet (not just none
+  // matching the other filters), so we can say "check back soon".
+  const categoryEmpty =
+    activeCategory !== 'all' && !products.some((p) => p.category === activeCategory);
+
   const filtered = useMemo(() => {
     let list = [...products];
 
@@ -106,7 +111,14 @@ export default function ShopClient({ products, categories }) {
         ))}
       </div>
 
-      {filtered.length === 0 && (
+      {filtered.length === 0 && categoryEmpty && (
+        <div className="mt-16 text-center">
+          <p className="text-2xl font-semibold text-stone-900 sm:text-3xl">Check back soon</p>
+          <p className="mt-2 text-sm text-stone-500">We are adding products to this category.</p>
+        </div>
+      )}
+
+      {filtered.length === 0 && !categoryEmpty && (
         <p className="mt-16 text-center font-mono text-sm text-stone-400">
           No products match these filters.
         </p>

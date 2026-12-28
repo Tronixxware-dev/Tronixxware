@@ -14,11 +14,11 @@ import {
   phoneImage,
   laptopImage,
   earbudsImage,
-  watchImage,
   macbookImage,
   ps5Image,
   vrImage,
 } from './lib/heroImages';
+import { smartWatchImage } from './lib/watchImage';
 import { techDevImage, cyberSecurityImage, itInfraImage } from './lib/techImages';
 import {
   phonesCategoryImage,
@@ -33,7 +33,7 @@ const HERO_IMAGES = [
   phoneImage,
   laptopImage,
   earbudsImage,
-  watchImage,
+  smartWatchImage,
   macbookImage,
   ps5Image,
   vrImage,
@@ -136,36 +136,52 @@ export default async function Home() {
   return (
     <main className="bg-white">
       <section
-        className="relative overflow-hidden bg-[#05152b]"
-        style={{ background: 'radial-gradient(ellipse at 50% 55%, #0c2a4d 0%, #081f3b 38%, #05152b 72%, #030d1c 100%)' }}
+        className="relative overflow-hidden bg-white"
+        style={{ background: 'radial-gradient(ellipse at 50% 38%, #ffffff 0%, #f6f8fc 50%, #e4eaf3 100%)' }}
       >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 38%, rgba(255,255,255,0) 52%), radial-gradient(ellipse 60% 14% at 50% 86%, rgba(15,23,42,0.10) 0%, rgba(15,23,42,0) 100%)',
+          }}
+        />
         <div className="relative z-10">
           <div className="relative z-20 mx-auto max-w-7xl px-6 pt-8 sm:px-10 sm:pt-2">
             <div className="mx-auto max-w-xl text-center">
-              <h1 className="hero-sparkle font-eurostile text-3xl font-bold leading-tight text-white sm:text-4xl">
+              <h1 className="hero-sparkle font-eurostile text-3xl font-bold leading-tight text-stone-900 sm:text-4xl">
                 Your one stop digital agency
               </h1>
-              <p className="mx-auto mt-2 max-w-md text-sm text-white/70 sm:text-base">
+              <p className="mx-auto mt-2 max-w-md text-sm text-stone-600 sm:text-base">
                 Phones, laptops, watches &amp; gadgets, plus web and app development, cybersecurity, embedded systems and IT consulting, all under one roof.
               </p>
             </div>
           </div>
-          <div className="relative -mt-12 h-[310px] w-full sm:-mt-36 sm:-mb-10 sm:h-[430px]">
+          <div className="relative -mt-12 h-[310px] w-full sm:-mt-20 sm:-mb-10 sm:h-[430px]">
             <HeroVisual images={HERO_IMAGES} />
           </div>
-          <div className="relative z-20 mx-auto max-w-7xl px-6 pb-7 sm:px-10 sm:pb-8">
+          <div className="relative z-20 mx-auto max-w-7xl px-6 pb-7 sm:px-10 sm:pb-3">
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/products"
-                className="rounded-full bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-cyan-300"
+                className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800"
               >
                 Shop all products
               </Link>
               <Link
                 href="/products?category=phones"
-                className="rounded-full border border-cyan-300/50 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-cyan-300/80 hover:bg-cyan-400/10"
+                className="rounded-full border border-cyan-600/40 px-5 py-2.5 text-sm font-semibold text-stone-900 shadow-[0_2px_10px_rgba(34,211,238,0.35),inset_0_1px_0_rgba(255,255,255,0.7)] transition hover:brightness-110"
+                style={{ background: 'linear-gradient(180deg, #cffafe 0%, #67e8f9 40%, #22d3ee 70%, #67e8f9 100%)' }}
               >
                 Browse phones
+              </Link>
+              <Link
+                href="/it-consulting"
+                className="rounded-full border border-amber-700/40 px-5 py-2.5 text-sm font-semibold text-stone-900 shadow-[0_2px_10px_rgba(180,130,20,0.35),inset_0_1px_0_rgba(255,255,255,0.75),inset_0_-2px_4px_rgba(120,80,0,0.25)] transition hover:brightness-110 hover:shadow-[0_4px_16px_rgba(180,130,20,0.5),inset_0_1px_0_rgba(255,255,255,0.85),inset_0_-2px_4px_rgba(120,80,0,0.25)]"
+                style={{ background: 'linear-gradient(180deg, #fff1b8 0%, #f4cf5e 38%, #d4a017 62%, #f0c64a 100%)' }}
+              >
+                IT consulting
               </Link>
             </div>
           </div>

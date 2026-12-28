@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { categories } from '../lib/products';
 import ScrollReveal from './ScrollReveal';
+import { SocialIcon } from './SocialIcon';
+import { PHONE_DISPLAY, EMAIL, SOCIALS, whatsappLink } from '../lib/siteConfig';
 
 const SHOP_LINKS = categories.filter((c) => c.id !== 'all');
 
@@ -13,6 +15,7 @@ const ACCOUNT_LINKS = [
 
 export default function Footer() {
   const year = new Date().getFullYear();
+  const socials = SOCIALS.filter((s) => s.url);
 
   return (
     <ScrollReveal as="footer" className="border-t border-stone-800 bg-black">
@@ -72,10 +75,32 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/contact" className="text-sm text-stone-400 transition hover:text-white">
+                  Contact
+                </Link>
+              </li>
+              <li>
                 <Link href="/admin/login" className="text-sm text-stone-400 transition hover:text-white">
                   Admin
                 </Link>
               </li>
+              <li>
+                <a
+                  href={whatsappLink('Hello Tronixxware')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-stone-400 transition hover:text-white"
+                >
+                  WhatsApp: {PHONE_DISPLAY}
+                </a>
+              </li>
+              {EMAIL && (
+                <li>
+                  <a href={`mailto:${EMAIL}`} className="text-sm text-stone-400 transition hover:text-white">
+                    {EMAIL}
+                  </a>
+                </li>
+              )}
             </ul>
           </div>
         </div>
@@ -84,6 +109,23 @@ export default function Footer() {
           <p className="font-mono text-xs text-stone-500">
             © {year} Tronixxware. All rights reserved.
           </p>
+          {socials.length > 0 && (
+            <div className="flex flex-wrap gap-3">
+              {socials.map((s) => (
+                <a
+                  key={s.id}
+                  href={s.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  title={s.label}
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-700 text-stone-300 transition hover:-translate-y-0.5 hover:border-stone-300"
+                >
+                  <SocialIcon id={s.id} />
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </ScrollReveal>

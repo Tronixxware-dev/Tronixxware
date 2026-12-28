@@ -48,15 +48,13 @@ export function conditionBadgeClasses(condition) {
   return 'border-cyan-300 bg-cyan-50 text-cyan-800';
 }
 
-// Filter chips shown on the shop page. "LLA" is always offered next to Brand
-// new and Grade A; "Refurbished" only appears when at least one product
-// actually uses it.
+// Filter chips shown on the shop page: All, Brand new and Grade A are always
+// offered; "Refurbished" only appears when at least one product actually uses it.
 export function conditionFilterOptions(products) {
   const options = [
     { id: 'all', label: 'All' },
     { id: 'new', label: 'Brand new' },
     { id: 'used', label: 'Grade A (used)' },
-    { id: 'lla', label: 'LLA' },
   ];
   if (products.some((p) => normalizeCondition(p.condition) === 'refurbished')) {
     options.push({ id: 'refurbished', label: 'Refurbished' });
