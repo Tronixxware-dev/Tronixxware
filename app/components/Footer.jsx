@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Wordmark from './Wordmark';
 import { categories } from '../lib/products';
 import ScrollReveal from './ScrollReveal';
 import { SocialIcon } from './SocialIcon';
@@ -62,7 +63,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-stone-300">Tronixxware</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-stone-300"><Wordmark /></p>
             <ul className="mt-3 space-y-2">
               <li>
                 <Link href="/" className="text-sm text-stone-400 transition hover:text-white">

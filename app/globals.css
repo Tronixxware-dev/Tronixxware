@@ -55,3 +55,160 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* ---------- App-like feel ---------- */
+
+@layer base {
+/* No grey tap flash, no double-tap zoom delay on anything tappable. */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+a,
+button,
+summary,
+[role='button'],
+label,
+select,
+input,
+textarea {
+  touch-action: manipulation;
+}
+button,
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Every tappable thing springs in slightly when pressed. Uses the separate
+   `scale` property so it never fights a component's own transform. */
+a,
+button,
+summary,
+[role='button'] {
+  transition: scale 0.14s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+a:active,
+button:not(:disabled):active,
+summary:active,
+[role='button']:active {
+  scale: 0.96;
+  transition-duration: 0.06s;
+}
+/* Text links inside paragraphs stay put. */
+p a:active,
+li a:active {
+  scale: 1;
+}
+}
+
+/* Page enter, used by app/template.js. `backwards` fill so no transform is
+   left behind afterwards (that would break sticky / fixed children). */
+.page-enter {
+  animation: page-enter 0.32s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading placeholders */
+.skeleton {
+  background: linear-gradient(100deg, #eceff3 30%, #f8fafc 50%, #eceff3 70%);
+  background-size: 200% 100%;
+  animation: skeleton 1.2s ease-in-out infinite;
+}
+@keyframes skeleton {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter,
+  .skeleton {
+    animation: none;
+  }
+  a,
+  button,
+  summary,
+  [role='button'] {
+    transition: none;
+  }
+  a:active,
+  button:not(:disabled):active {
+    scale: 1;
+  }
+}
+
+/* iPhone Safari zooms the whole page when you tap a field whose text is
+   smaller than 16px. Keep every field at 16px on touch screens so it never
+   zooms in (pinch-zoom still works for people who want it). This sits outside
+   any @layer so it wins over Tailwind's text-sm etc. */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* ---------- Spin & Win ---------- */
+.spin-fab {
+  animation: spin-fab-bob 2.6s ease-in-out infinite;
+}
+.spin-fab::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid rgba(244, 207, 94, 0.7);
+  animation: spin-fab-ring 2.2s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes spin-fab-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes spin-fab-ring {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.35); opacity: 0; }
+}
+.spin-light {
+  animation: spin-light 0.9s ease-in-out infinite alternate;
+}
+@keyframes spin-light {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+.confetti-piece {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation-name: confetti-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: 2;
+  opacity: 0;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(520px) rotate(540deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spin-fab,
+  .spin-fab::before,
+  .spin-light,
+  .confetti-piece {
+    animation: none;
+  }
+}

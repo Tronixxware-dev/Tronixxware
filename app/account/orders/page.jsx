@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Wordmark from '../../components/Wordmark';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getCustomerToken, customerFetch } from '../../lib/customer-auth';
@@ -52,7 +53,7 @@ export default function OrderHistoryPage() {
     <main className="min-h-screen bg-white px-4 py-10 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-4xl">
         <p className="font-mono text-xs uppercase tracking-widest text-stone-400">
-          Tronixxware / Account
+          <Wordmark /> / Account
         </p>
         <h1 className="mt-2 text-2xl font-semibold text-stone-900 sm:text-3xl">Order history</h1>
 

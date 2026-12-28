@@ -13,7 +13,7 @@ import { getAdminToken, getAdminRole, clearAdminToken } from '../lib/admin-auth'
 
 // Routes only a superadmin may view — a non-superadmin landing on one of
 // these (by URL, bookmark, or a stale link) is bounced to Products instead.
-const SUPERADMIN_ONLY_PATHS = ['/admin/orders', '/admin/staff'];
+const SUPERADMIN_ONLY_PATHS = ['/admin/orders', '/admin/staff', '/admin/spins'];
 
 export default function AdminLayout({ children }) {
   const pathname = usePathname();
@@ -75,6 +75,11 @@ export default function AdminLayout({ children }) {
             {isSuperAdmin && (
               <Link href="/admin/orders" className="hover:text-white">
                 Orders
+              </Link>
+            )}
+            {isSuperAdmin && (
+              <Link href="/admin/spins" className="hover:text-white">
+                Spins
               </Link>
             )}
             {isSuperAdmin && (

@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
+import Wordmark from '../../components/Wordmark';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -72,7 +73,7 @@ function CallbackContent() {
       <div className="mx-auto max-w-2xl text-center">
         <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-stone-200 border-t-stone-900" />
         <p className="mt-6 font-mono text-xs uppercase tracking-widest text-stone-400">
-          Tronixxware / Checkout
+          <Wordmark /> / Checkout
         </p>
         <h1 className="mt-2 text-2xl font-semibold text-stone-900 sm:text-3xl">
           Confirming your payment…
@@ -88,7 +89,7 @@ function CallbackContent() {
     return (
       <div className="mx-auto max-w-2xl text-center">
         <p className="font-mono text-xs uppercase tracking-widest text-stone-400">
-          Tronixxware / Checkout
+          <Wordmark /> / Checkout
         </p>
         <h1 className="mt-2 text-2xl font-semibold text-stone-900 sm:text-3xl">
           We couldn&apos;t confirm your payment
@@ -157,7 +158,7 @@ function CallbackContent() {
       </div>
 
       <p className="mt-4 font-mono text-xs uppercase tracking-widest text-stone-400 fade-in-up" style={{ animationDelay: '0.5s' }}>
-        Tronixxware / Checkout
+        <Wordmark /> / Checkout
       </p>
       <h1 className="mt-2 text-2xl font-semibold text-stone-900 sm:text-3xl fade-in-up" style={{ animationDelay: '0.6s' }}>
         Payment successful!

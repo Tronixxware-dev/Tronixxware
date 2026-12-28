@@ -202,15 +202,15 @@ function Floor({ rx, rz }) {
     <group position={[0, -1.7, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <mesh scale={[rx * 1.15, rz * 1.15, 1]}>
         <ringGeometry args={[0.992, 1, 128]} />
-        <meshBasicMaterial color="#0a0a0a" transparent opacity={0.55} />
+        <meshBasicMaterial color="#d9e2ec" transparent opacity={0.6} />
       </mesh>
       <mesh ref={r1}>
         <ringGeometry args={[0.985, 1, 128]} />
-        <meshBasicMaterial ref={m1} color="#0a0a0a" transparent opacity={0} />
+        <meshBasicMaterial ref={m1} color="#d9e2ec" transparent opacity={0} />
       </mesh>
       <mesh ref={r2}>
         <ringGeometry args={[0.985, 1, 128]} />
-        <meshBasicMaterial ref={m2} color="#0a0a0a" transparent opacity={0} />
+        <meshBasicMaterial ref={m2} color="#d9e2ec" transparent opacity={0} />
       </mesh>
     </group>
   );

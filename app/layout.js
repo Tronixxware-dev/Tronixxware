@@ -3,6 +3,8 @@ import './globals.css';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import ClickEffect from './components/ClickEffect';
+import NavProgress from './components/NavProgress';
+import SpinWin from './components/SpinWin';
 import { CartProvider } from './lib/cart-context';
 import { getProducts } from './lib/products';
 
@@ -33,10 +35,12 @@ export default async function RootLayout({ children }) {
     <html lang="en" className={`${inter.variable} ${plexMono.variable} ${eurostile.variable}`}>
       <body className="flex min-h-screen flex-col bg-white font-sans text-stone-900 antialiased">
         <ClickEffect />
+        <NavProgress />
         <CartProvider>
           <Header products={products} />
           <div className="flex-1">{children}</div>
           <Footer />
+          <SpinWin />
         </CartProvider>
       </body>
     </html>

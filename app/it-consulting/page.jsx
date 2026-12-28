@@ -1,4 +1,5 @@
 import ScrollReveal from '../components/ScrollReveal';
+import Wordmark from '../components/Wordmark';
 import ContactCards from '../components/ContactCards';
 import { whatsappLink } from '../lib/siteConfig';
 
@@ -46,7 +47,7 @@ export default function ItConsultingPage() {
     <main className="bg-white">
       <section className="relative overflow-hidden bg-black">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
-          <p className="font-mono text-xs uppercase tracking-widest text-amber-300">Tronixxware</p>
+          <p className="font-mono text-xs uppercase tracking-widest text-amber-300"><Wordmark /></p>
           <h1 className="mt-3 font-eurostile text-3xl font-bold leading-tight text-white sm:text-5xl">
             IT consulting
           </h1>

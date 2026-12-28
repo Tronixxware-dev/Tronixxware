@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import Wordmark from '../../components/Wordmark';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { customerLogin } from '../../lib/customer-auth';
@@ -30,7 +31,7 @@ function LoginForm() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <p className="font-mono text-xs uppercase tracking-widest text-stone-400">Tronixxware</p>
+      <p className="font-mono text-xs uppercase tracking-widest text-stone-400"><Wordmark /></p>
       <h1 className="mt-2 text-2xl font-semibold text-stone-900">Log in</h1>
       <p className="mt-2 text-sm text-stone-500">
         Use the email or phone number you signed up with.

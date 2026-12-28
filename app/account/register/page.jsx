@@ -1,6 +1,7 @@
 'use client';
 
 import { Suspense, useState } from 'react';
+import Wordmark from '../../components/Wordmark';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { customerRegister } from '../../lib/customer-auth';
@@ -46,7 +47,7 @@ function RegisterForm() {
 
   return (
     <div className="mx-auto max-w-sm">
-      <p className="font-mono text-xs uppercase tracking-widest text-stone-400">Tronixxware</p>
+      <p className="font-mono text-xs uppercase tracking-widest text-stone-400"><Wordmark /></p>
       <h1 className="mt-2 text-2xl font-semibold text-stone-900">Create an account</h1>
       <p className="mt-2 text-sm text-stone-500">
         Just an email or phone number and a password — that's it.

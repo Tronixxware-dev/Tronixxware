@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { categories, getProducts } from './lib/products';
 import ShopClient from './components/ShopClient';
+import CategoryTile from './components/CategoryTile';
 import HeroVisual from './components/HeroVisual';
 import ScrollReveal from './components/ScrollReveal';
 import { COLOR_MAP, VALUE_PROPS } from './lib/valueProps';
@@ -136,24 +137,24 @@ export default async function Home() {
   return (
     <main className="bg-white">
       <section
-        className="relative overflow-hidden bg-white"
-        style={{ background: 'radial-gradient(ellipse at 50% 38%, #ffffff 0%, #f6f8fc 50%, #e4eaf3 100%)' }}
+        className="relative overflow-hidden bg-black"
+        style={{ background: 'radial-gradient(ellipse at 50% 38%, #1c212b 0%, #0b0e14 52%, #020305 100%)' }}
       >
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.35) 38%, rgba(255,255,255,0) 52%), radial-gradient(ellipse 60% 14% at 50% 86%, rgba(15,23,42,0.10) 0%, rgba(15,23,42,0) 100%)',
+              'linear-gradient(180deg, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.025) 30%, rgba(255,255,255,0) 50%), radial-gradient(ellipse 55% 16% at 50% 84%, rgba(34,211,238,0.14) 0%, rgba(34,211,238,0) 100%)',
           }}
         />
         <div className="relative z-10">
           <div className="relative z-20 mx-auto max-w-7xl px-6 pt-8 sm:px-10 sm:pt-2">
             <div className="mx-auto max-w-xl text-center">
-              <h1 className="hero-sparkle font-eurostile text-3xl font-bold leading-tight text-stone-900 sm:text-4xl">
+              <h1 className="hero-sparkle font-eurostile text-3xl font-bold leading-tight text-white sm:text-4xl">
                 Your one stop digital agency
               </h1>
-              <p className="mx-auto mt-2 max-w-md text-sm text-stone-600 sm:text-base">
+              <p className="mx-auto mt-2 max-w-md text-sm text-white/70 sm:text-base">
                 Phones, laptops, watches &amp; gadgets, plus web and app development, cybersecurity, embedded systems and IT consulting, all under one roof.
               </p>
             </div>
@@ -165,7 +166,7 @@ export default async function Home() {
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/products"
-                className="rounded-full bg-black px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-stone-800"
+                className="rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-black shadow-[0_2px_14px_rgba(255,255,255,0.18)] transition hover:bg-stone-200"
               >
                 Shop all products
               </Link>
@@ -191,33 +192,18 @@ export default async function Home() {
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-wide text-stone-500">Shop by category</h2>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3">
-          {CATEGORY_TILES.map((tile) => {
+          {CATEGORY_TILES.map((tile, i) => {
             const c = COLOR_MAP[tile.color];
             if (tile.image) {
               return (
-                <Link
+                <CategoryTile
                   key={tile.name}
+                  name={tile.name}
+                  desc={tile.desc}
                   href={tile.href}
-                  className="group relative h-[190px] w-full overflow-hidden rounded-3xl sm:h-[300px]"
-                >
-                  <img
-                    src={tile.image}
-                    alt={tile.name}
-                    className="absolute inset-0 h-full w-full object-cover transition duration-500 ease-out group-hover:scale-110"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/70 via-45% to-black/0 transition duration-500 group-hover:from-black" />
-                  <div className="pointer-events-none absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100" style={{ boxShadow: 'inset 0 0 0 1.5px rgba(34,211,238,0.6), 0 0 24px rgba(34,211,238,0.35)' }} />
-                  <div className="relative flex h-full flex-col justify-end gap-1 p-4">
-                    <p className="text-sm font-semibold text-white sm:text-base" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.95), 0 1px 14px rgba(0,0,0,0.7)' }}>{tile.name}</p>
-                    <p className="text-xs text-white/90 transition duration-500 group-hover:text-white sm:text-sm" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.95), 0 1px 14px rgba(0,0,0,0.7)' }}>{tile.desc}</p>
-                    <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-cyan-300 opacity-0 transition duration-300 group-hover:opacity-100" style={{ textShadow: '0 1px 4px rgba(0,0,0,0.9)' }}>
-                      Shop now
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5 transition group-hover:translate-x-0.5">
-                        <path d="M5 12h14M13 6l6 6-6 6" />
-                      </svg>
-                    </span>
-                  </div>
-                </Link>
+                  image={tile.image}
+                  index={i}
+                />
               );
             }
             return (
@@ -311,6 +297,28 @@ export default async function Home() {
         @keyframes float-slower {
           0%, 100% { transform: translateY(0); }
           50% { transform: translateY(10px); }
+        }
+        .tile-drift { animation: tile-drift 14s ease-in-out infinite alternate; }
+        @keyframes tile-drift {
+          from { transform: scale(1.04) translate(0, 0); }
+          to { transform: scale(1.14) translate(-1.5%, -1%); }
+        }
+        .tile-shine { transition: opacity 0.2s; }
+        .group:hover .tile-shine { animation: tile-shine 0.9s ease-out; }
+        @keyframes tile-shine {
+          from { transform: translateX(0) skewX(-12deg); }
+          to { transform: translateX(520%) skewX(-12deg); }
+        }
+        @media (prefers-reduced-motion: reduce) { .tile-drift, .tile-shine { animation: none !important; } }
+        .hero-core-pulse { animation: hero-core-pulse 2.4s ease-in-out infinite; }
+        @keyframes hero-core-pulse {
+          0%, 100% { box-shadow: 0 0 18px rgba(244,207,94,0.25); transform: scale(0.96); }
+          50% { box-shadow: 0 0 38px rgba(244,207,94,0.6); transform: scale(1.04); }
+        }
+        .hero-dot { animation: hero-dot 1s ease-in-out infinite; }
+        @keyframes hero-dot {
+          0%, 100% { opacity: 0.25; transform: translateY(0); }
+          50% { opacity: 1; transform: translateY(-3px); }
         }
         .marquee-track { overflow: hidden; }
         .marquee-scroll { animation: marquee-scroll 22s linear infinite; width: max-content; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Wordmark from '../components/Wordmark';
 import Link from 'next/link';
 import { useCart } from '../lib/cart-context';
 import { formatNaira } from '../lib/useExchangeRate';
@@ -171,7 +172,7 @@ export default function CheckoutPage() {
       <main className="min-h-screen bg-white px-4 py-16 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-3xl text-center">
           <p className="font-mono text-xs uppercase tracking-widest text-stone-400">
-            Tronixxware / Checkout
+            <Wordmark /> / Checkout
           </p>
           <h1 className="mt-2 text-2xl font-semibold text-stone-900 sm:text-3xl">
             Your cart is empty
@@ -192,7 +193,7 @@ export default function CheckoutPage() {
     <main className="min-h-screen bg-white px-4 py-10 sm:px-8 lg:px-12">
       <div className="mx-auto max-w-5xl">
         <p className="font-mono text-xs uppercase tracking-widest text-stone-400">
-          Tronixxware / Checkout
+          <Wordmark /> / Checkout
         </p>
         <h1 className="mt-2 text-2xl font-semibold text-stone-900 sm:text-3xl">Checkout</h1>
 

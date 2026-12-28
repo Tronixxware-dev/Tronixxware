@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Wordmark from '../components/Wordmark';
 import ScrollReveal from '../components/ScrollReveal';
 import { COLOR_MAP, VALUE_PROPS } from '../lib/valueProps';
 import { LOGBASE } from '../lib/siteConfig';
@@ -50,7 +51,7 @@ export default function AboutPage() {
         <div className="pointer-events-none absolute inset-0 bg-black/35" />
         <div className="relative z-10 mx-auto max-w-4xl px-6 py-16 text-center sm:px-10 sm:py-24">
           <p className="font-mono text-xs uppercase tracking-widest text-cyan-300">
-            Tronixxware / About
+            <Wordmark /> / About
           </p>
           <h1 className="mt-3 font-eurostile text-3xl font-bold leading-tight text-white sm:text-4xl">
             Genuine tech, straight from source to you.
@@ -148,7 +149,7 @@ export default function AboutPage() {
       <section className="bg-black">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
           <ScrollReveal>
-            <p className="font-mono text-xs uppercase tracking-widest text-emerald-300">Built by Tronixxware</p>
+            <p className="font-mono text-xs uppercase tracking-widest text-emerald-300">Built by <Wordmark /></p>
             <h2 className="mt-3 font-eurostile text-3xl font-bold text-white sm:text-4xl">LogBase</h2>
             <p className="mx-auto mt-4 max-w-xl text-sm text-white/70 sm:text-base">
               We don&apos;t only sell devices, we build software too. LogBase is our inventory management app that
