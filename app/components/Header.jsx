@@ -305,7 +305,15 @@ export default function Header({ products }) {
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stone-800 bg-black">
+    <header
+      className="sticky top-0 z-50 border-b border-stone-700/70"
+      style={{
+        background:
+          'linear-gradient(180deg, #3a3e46 0%, #1c1f25 22%, #08090b 50%, #000 62%, #0d0f13 100%)',
+        boxShadow:
+          'inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -1px 0 rgba(255,255,255,0.06), 0 6px 20px rgba(0,0,0,0.55)',
+      }}
+    >
       <div className="mx-auto flex max-w-[88rem] items-center gap-4 px-4 py-4 sm:px-8 xl:px-8 2xl:px-12">
         {/* Hamburger — shown until there's room for the full desktop nav */}
         <button
