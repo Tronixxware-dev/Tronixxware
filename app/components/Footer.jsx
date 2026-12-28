@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import Wordmark from './Wordmark';
 import { categories } from '../lib/products';
 import ScrollReveal from './ScrollReveal';
 import { SocialIcon } from './SocialIcon';
-import { PHONE_DISPLAY, EMAIL, SOCIALS, whatsappLink } from '../lib/siteConfig';
+import { SOCIALS } from '../lib/siteConfig';
 
 const SHOP_LINKS = categories.filter((c) => c.id !== 'all');
 
@@ -59,49 +58,6 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
-            </ul>
-          </div>
-
-          <div>
-            <p className="font-mono text-xs uppercase tracking-widest text-stone-300"><Wordmark /></p>
-            <ul className="mt-3 space-y-2">
-              <li>
-                <Link href="/" className="text-sm text-stone-400 transition hover:text-white">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="text-sm text-stone-400 transition hover:text-white">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-sm text-stone-400 transition hover:text-white">
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <Link href="/admin/login" className="text-sm text-stone-400 transition hover:text-white">
-                  Admin
-                </Link>
-              </li>
-              <li>
-                <a
-                  href={whatsappLink('Hello Tronixxware')}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-sm text-stone-400 transition hover:text-white"
-                >
-                  WhatsApp: {PHONE_DISPLAY}
-                </a>
-              </li>
-              {EMAIL && (
-                <li>
-                  <a href={`mailto:${EMAIL}`} className="text-sm text-stone-400 transition hover:text-white">
-                    {EMAIL}
-                  </a>
-                </li>
-              )}
             </ul>
           </div>
         </div>

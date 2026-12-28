@@ -159,10 +159,10 @@ export default async function Home() {
               </p>
             </div>
           </div>
-          <div className="relative -mt-12 h-[310px] w-full sm:-mt-20 sm:-mb-10 sm:h-[430px]">
+          <div className="relative -mt-12 h-[310px] w-full sm:-mt-20 sm:h-[430px] sm:overflow-hidden">
             <HeroVisual images={HERO_IMAGES} />
           </div>
-          <div className="relative z-20 mx-auto max-w-7xl px-6 pb-7 sm:px-10 sm:pb-3">
+          <div className="relative z-20 mx-auto max-w-7xl px-6 pb-7 sm:px-10 sm:pb-8 sm:pt-6">
             <div className="flex flex-wrap justify-center gap-3">
               <Link
                 href="/products"
