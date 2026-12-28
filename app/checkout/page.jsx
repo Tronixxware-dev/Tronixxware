@@ -8,13 +8,40 @@ import { getCustomerToken, getStoredCustomer, customerFetch, clearCustomerSessio
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-function Field({ label, name, value, onChange, error, type = 'text', full = false }) {
+// Contact + delivery details are remembered on this device after a checkout
+// attempt, so the next order is prefilled (and browsers can autofill too).
+const SAVED_KEY = 'tronixxware-checkout-details';
+const SAVED_FIELDS = ['fullName', 'email', 'phone', 'address', 'city', 'state', 'country'];
+
+function loadSavedDetails() {
+  try {
+    const raw = window.localStorage.getItem(SAVED_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveDetails(form) {
+  try {
+    const out = {};
+    SAVED_FIELDS.forEach((k) => {
+      out[k] = form[k] || '';
+    });
+    window.localStorage.setItem(SAVED_KEY, JSON.stringify(out));
+  } catch {
+    // storage blocked (private mode) — prefill just won't be remembered
+  }
+}
+
+function Field({ label, name, value, onChange, error, type = 'text', full = false, autoComplete }) {
   return (
     <label className={`block text-sm ${full ? 'sm:col-span-2' : ''}`}>
       <span className="text-xs font-medium uppercase tracking-widest text-stone-500">{label}</span>
       <input
         type={type}
         name={name}
+        autoComplete={autoComplete}
         value={value}
         onChange={onChange}
         className={`mt-1 w-full rounded-md border px-3 py-1.5 text-sm text-stone-900 focus:outline-none ${
@@ -48,13 +75,19 @@ export default function CheckoutPage() {
   // just fill the form as before.
   useEffect(() => {
     const stored = getStoredCustomer();
-    if (!stored) return;
-    setAccount(stored);
+    const saved = loadSavedDetails() || {};
+    if (stored) setAccount(stored);
+    // Logged-in account details win for contact info; anything else comes
+    // from the last checkout on this device. Country defaults to Nigeria.
     setForm((f) => ({
       ...f,
-      fullName: f.fullName || stored.fullName || '',
-      email: f.email || stored.email || '',
-      phone: f.phone || stored.phone || '',
+      fullName: f.fullName || stored?.fullName || saved.fullName || '',
+      email: f.email || stored?.email || saved.email || '',
+      phone: f.phone || stored?.phone || saved.phone || '',
+      address: f.address || saved.address || '',
+      city: f.city || saved.city || '',
+      state: f.state || saved.state || '',
+      country: f.country || saved.country || 'Nigeria',
     }));
   }, []);
 
@@ -87,6 +120,7 @@ export default function CheckoutPage() {
 
     setSubmitting(true);
     setSubmitError('');
+    saveDetails(form);
 
     try {
       // customerFetch attaches the logged-in customer's token automatically
@@ -191,9 +225,9 @@ export default function CheckoutPage() {
                 Contact
               </h2>
               <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-                <Field label="Full name" name="fullName" value={form.fullName} onChange={handleChange} error={errors.fullName} />
-                <Field label="Email" name="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
-                <Field label="Phone" name="phone" value={form.phone} onChange={handleChange} error={errors.phone} />
+                <Field label="Full name" name="fullName" autoComplete="name" value={form.fullName} onChange={handleChange} error={errors.fullName} />
+                <Field label="Email" name="email" autoComplete="email" type="email" value={form.email} onChange={handleChange} error={errors.email} />
+                <Field label="Phone" name="phone" autoComplete="tel" value={form.phone} onChange={handleChange} error={errors.phone} />
               </div>
             </section>
 
@@ -202,10 +236,10 @@ export default function CheckoutPage() {
                 Delivery address
               </h2>
               <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-                <Field label="Street address" name="address" value={form.address} onChange={handleChange} error={errors.address} full />
-                <Field label="City" name="city" value={form.city} onChange={handleChange} error={errors.city} />
-                <Field label="State / Province" name="state" value={form.state} onChange={handleChange} error={errors.state} />
-                <Field label="Country" name="country" value={form.country} onChange={handleChange} error={errors.country} full />
+                <Field label="Street address" name="address" autoComplete="street-address" value={form.address} onChange={handleChange} error={errors.address} full />
+                <Field label="City" name="city" autoComplete="address-level2" value={form.city} onChange={handleChange} error={errors.city} />
+                <Field label="State / Province" name="state" autoComplete="address-level1" value={form.state} onChange={handleChange} error={errors.state} />
+                <Field label="Country" name="country" autoComplete="country-name" value={form.country} onChange={handleChange} error={errors.country} full />
               </div>
             </section>
 
